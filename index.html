@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costo Laboral Colombia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="layout">
+        <section class="hero">
+            <p class="eyebrow">Proyecto practico</p>
+            <h1>Calcula el costo real de un empleado en Colombia</h1>
+            <p class="intro">
+                Ingresa el salario mensual y revisa el costo estimado para la empresa con
+                pagos legales mensuales. Si hubo despido sin justa causa, tambien veras una
+                liquidacion aproximada.
+            </p>
+
+            <div class="legal-note">
+                <h2>Supuestos usados</h2>
+                <p>
+                    Vigencia tomada: 22 de abril de 2026. Incluye salud 8.5%, pension 12%,
+                    ARL clase I 0.522%, caja 4%, prestaciones prorrateadas y auxilio de
+                    transporte 2026 cuando aplica.
+                </p>
+                <p>
+                    No incluye horas extra, recargos, dotacion, incapacidades, retencion en
+                    la fuente ni reglas especiales de sectores o beneficios tributarios.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <form id="cost-form" class="calculator">
+                <div class="field-group">
+                    <label for="salario">Salario mensual</label>
+                    <input id="salario" name="salario" type="number" min="0" step="1000" placeholder="Ej: 2500000" required>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field-group">
+                        <label for="mesesTrabajados">Meses trabajados</label>
+                        <input id="mesesTrabajados" name="mesesTrabajados" type="number" min="0" step="1" value="12" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="diasAdicionales">Dias adicionales</label>
+                        <input id="diasAdicionales" name="diasAdicionales" type="number" min="0" max="29" step="1" value="0" required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="tipoContrato">Tipo de contrato</label>
+                    <select id="tipoContrato" name="tipoContrato">
+                        <option value="indefinido">Termino indefinido</option>
+                        <option value="fijo">Termino fijo</option>
+                    </select>
+                </div>
+
+                <div id="fixed-contract-fields" class="field-group hidden">
+                    <label for="mesesRestantes">Meses pendientes del contrato</label>
+                    <input id="mesesRestantes" name="mesesRestantes" type="number" min="0" step="1" value="0">
+                    <small>Se usa para estimar la indemnizacion en contrato a termino fijo.</small>
+                </div>
+
+                <label class="checkbox">
+                    <input id="incluyeParafiscales" name="incluyeParafiscales" type="checkbox">
+                    <span>Incluir SENA 2% e ICBF 3% en el costo mensual</span>
+                </label>
+
+                <label class="checkbox">
+                    <input id="fueDespedido" name="fueDespedido" type="checkbox">
+                    <span>El empleado fue despedido sin justa causa</span>
+                </label>
+
+                <div id="liquidacion-fields" class="field-group hidden">
+                    <label for="diasPendientesVacaciones">Dias de vacaciones pendientes</label>
+                    <input id="diasPendientesVacaciones" name="diasPendientesVacaciones" type="number" min="0" max="30" step="1" value="0">
+                    <small>Si no los conoces, puedes dejar 0 y la calculadora prorratea vacaciones por tiempo trabajado.</small>
+                </div>
+
+                <button type="submit" class="primary-button">Calcular costo laboral</button>
+            </form>
+
+            <section class="results" aria-live="polite">
+                <div class="result-card accent">
+                    <p class="result-label">Costo mensual estimado</p>
+                    <p id="costoTotal" class="result-value">$0</p>
+                </div>
+
+                <div class="result-list">
+                    <article class="result-card">
+                        <p class="result-label">Salario base</p>
+                        <p id="resultadoSalario" class="result-value small">$0</p>
+                    </article>
+                    <article class="result-card">
+                        <p class="result-label">Auxilio de transporte</p>
+                        <p id="resultadoAuxilio" class="result-value small">$0</p>
+                    </article>
+                    <article class="result-card">
+                        <p class="result-label">Aportes empleador</p>
+                        <p id="resultadoAportes" class="result-value small">$0</p>
+                    </article>
+                    <article class="result-card">
+                        <p class="result-label">Prestaciones prorrateadas</p>
+                        <p id="resultadoPrestaciones" class="result-value small">$0</p>
+                    </article>
+                </div>
+
+                <section class="detail-grid">
+                    <article class="result-card">
+                        <h2>Desglose del costo mensual</h2>
+                        <div class="breakdown-list">
+                            <div class="breakdown-row">
+                                <span>Salud empleador 8.5%</span>
+                                <strong id="detalleSalud">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Pension empleador 12%</span>
+                                <strong id="detallePension">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>ARL clase I 0.522%</span>
+                                <strong id="detalleArl">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Caja de compensacion 4%</span>
+                                <strong id="detalleCaja">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>SENA + ICBF</span>
+                                <strong id="detalleParafiscales">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Cesantias prorrateadas</span>
+                                <strong id="detalleCesantiasMensuales">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Intereses cesantias prorrateados</span>
+                                <strong id="detalleInteresesMensuales">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Prima prorrateada</span>
+                                <strong id="detallePrimaMensual">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Vacaciones prorrateadas</span>
+                                <strong id="detalleVacacionesMensuales">$0</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="result-card">
+                        <h2>Neto del empleado</h2>
+                        <div class="breakdown-list">
+                            <div class="breakdown-row">
+                                <span>Devengado mensual</span>
+                                <strong id="detalleDevengado">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Descuento salud 4%</span>
+                                <strong id="detalleDescuentoSalud">$0</strong>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Descuento pension 4%</span>
+                                <strong id="detalleDescuentoPension">$0</strong>
+                            </div>
+                            <div class="breakdown-row total-row">
+                                <span>Neto aproximado a pagar</span>
+                                <strong id="detalleNeto">$0</strong>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="result-card annual-card">
+                    <h2>Comparativo mensual vs anual</h2>
+                    <div class="comparison-grid">
+                        <div>
+                            <p class="result-label">Costo mensual</p>
+                            <p id="comparativoMensual" class="result-value small">$0</p>
+                        </div>
+                        <div>
+                            <p class="result-label">Costo anual estimado</p>
+                            <p id="comparativoAnual" class="result-value small">$0</p>
+                        </div>
+                        <div>
+                            <p class="result-label">Neto mensual empleado</p>
+                            <p id="comparativoNetoMensual" class="result-value small">$0</p>
+                        </div>
+                        <div>
+                            <p class="result-label">Neto anual empleado</p>
+                            <p id="comparativoNetoAnual" class="result-value small">$0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="liquidacionResultado" class="liquidacion hidden">
+                    <h2>Liquidacion estimada</h2>
+                    <div class="result-list">
+                        <article class="result-card">
+                            <p class="result-label">Cesantias</p>
+                            <p id="resultadoCesantias" class="result-value small">$0</p>
+                        </article>
+                        <article class="result-card">
+                            <p class="result-label">Intereses cesantias</p>
+                            <p id="resultadoIntereses" class="result-value small">$0</p>
+                        </article>
+                        <article class="result-card">
+                            <p class="result-label">Prima</p>
+                            <p id="resultadoPrima" class="result-value small">$0</p>
+                        </article>
+                        <article class="result-card">
+                            <p class="result-label">Vacaciones</p>
+                            <p id="resultadoVacaciones" class="result-value small">$0</p>
+                        </article>
+                        <article class="result-card">
+                            <p class="result-label">Indemnizacion</p>
+                            <p id="resultadoIndemnizacion" class="result-value small">$0</p>
+                        </article>
+                    </div>
+                    <div class="result-card accent liquidation-total">
+                        <p class="result-label">Total liquidacion</p>
+                        <p id="resultadoLiquidacionTotal" class="result-value">$0</p>
+                    </div>
+                </section>
+
+                <p id="mensajeError" class="error-message hidden"></p>
+            </section>
+        </section>
+    </main>
+
+    <script src="./app.js"></script>
+</body>
+</html>
